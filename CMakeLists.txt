@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# test_VulkanFontEngine: tests, tools, benchmarks and test data of vulkan_font_engine.
-# The engine lives in a SIBLING repository (src_VulkanFontEngine); the documentation (manual, Lean proofs) in
-# another sibling (doc_VulkanFontEngine); vk_compute (optional GPU path) in a third sibling (src_VkCompute).
+# test-vulkan-font-engine: tests, tools, benchmarks and test data of vulkan_font_engine.
+# The engine lives in a SIBLING repository (src-vulkan-font-engine); the documentation (manual, Lean proofs) in
+# another sibling (doc-vulkan-font-engine); vk_compute (optional GPU path) in a third sibling (src-vulkan-compute-engine).
 # Nothing is nested; override the paths with the cache variables below. FreeType (the test oracle) is the submodule
-# src_VulkanFontEngine/third_party/freetype (git submodule update --init there): one copy only.
+# src-vulkan-font-engine/third_party/freetype (git submodule update --init there): one copy only.
 #
-#   cmake -S test_VulkanFontEngine -B build -DVFE_TEST_FONTS_DIR=/path/to/fonts [-DVFE_TEST_VARFONTS_DIR=/dir1:/dir2]
+#   cmake -S test-vulkan-font-engine -B build -DVFE_TEST_FONTS_DIR=/path/to/fonts [-DVFE_TEST_VARFONTS_DIR=/dir1:/dir2]
 #   cmake --build build && ctest --test-dir build --output-on-failure
 #
 # Tests are Debug-only (they link FreeType as the oracle), so the default build type is Debug. Tests whose
@@ -13,31 +13,31 @@
 cmake_minimum_required(VERSION 3.20)
 project(vulkan_font_engine_tests LANGUAGES C CXX)
 
-set(VFE_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_VulkanFontEngine" CACHE PATH
-    "Path of the engine repository (src_VulkanFontEngine)")
-set(VFE_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_VulkanFontEngine" CACHE PATH
-    "Path of the documentation repository (doc_VulkanFontEngine): test catalogue and Lean proofs")
-set(VFE_VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_VkCompute" CACHE PATH
-    "Path of the vk_compute engine repository (src_VkCompute), used by the GPU path of font_exact")
+set(VFE_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-vulkan-font-engine" CACHE PATH
+    "Path of the engine repository (src-vulkan-font-engine)")
+set(VFE_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-vulkan-font-engine" CACHE PATH
+    "Path of the documentation repository (doc-vulkan-font-engine): test catalogue and Lean proofs")
+set(VFE_VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-vulkan-compute-engine" CACHE PATH
+    "Path of the vk_compute engine repository (src-vulkan-compute-engine), used by the GPU path of font_exact")
 
 get_filename_component(VFE_SRC_DIR "${VFE_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(VFE_DOC_DIR "${VFE_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${VFE_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${VFE_SRC_DIR}/core/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_VulkanFontEngine: the engine (src_VulkanFontEngine) was not found at '${VFE_SRC_DIR}'.\n"
-    "Place src_VulkanFontEngine next to test_VulkanFontEngine, or pass -DVFE_SRC_DIR=/path/to/src_VulkanFontEngine.")
+    "test-vulkan-font-engine: the engine (src-vulkan-font-engine) was not found at '${VFE_SRC_DIR}'.\n"
+    "Place src-vulkan-font-engine next to test-vulkan-font-engine, or pass -DVFE_SRC_DIR=/path/to/src-vulkan-font-engine.")
 endif()
 if(NOT EXISTS "${VFE_DOC_DIR}/manual/chapters")
-  message(WARNING "test_VulkanFontEngine: doc_VulkanFontEngine not found at '${VFE_DOC_DIR}'. "
+  message(WARNING "test-vulkan-font-engine: doc-vulkan-font-engine not found at '${VFE_DOC_DIR}'. "
                   "The meta tests vfe_catalog_check and vfe_lean_proofs* will FAIL with a message. "
-                  "Pass -DVFE_DOC_DIR=/path/to/doc_VulkanFontEngine.")
+                  "Pass -DVFE_DOC_DIR=/path/to/doc-vulkan-font-engine.")
 endif()
 set(VFE_CORE_DIR "${VFE_SRC_DIR}/core")
-# FreeType (the test oracle) is the submodule of src_VulkanFontEngine (third_party/freetype): one copy, not nested here.
+# FreeType (the test oracle) is the submodule of src-vulkan-font-engine (third_party/freetype): one copy, not nested here.
 set(VFE_THIRD_PARTY_DIR "${VFE_SRC_DIR}/third_party")
 if(NOT EXISTS "${VFE_THIRD_PARTY_DIR}/freetype/CMakeLists.txt")
-  message(FATAL_ERROR "test_VulkanFontEngine: FreeType not found at '${VFE_THIRD_PARTY_DIR}/freetype'. "
-                      "Run `git submodule update --init` in src_VulkanFontEngine.")
+  message(FATAL_ERROR "test-vulkan-font-engine: FreeType not found at '${VFE_THIRD_PARTY_DIR}/freetype'. "
+                      "Run `git submodule update --init` in src-vulkan-font-engine.")
 endif()
 # ft_oracle.hh (FreeType as oracle) is shared with the min_text_size host tool and lives in the engine repository.
 include_directories("${VFE_SRC_DIR}/tools/min_text_size")
@@ -274,14 +274,14 @@ if(BUILD_TESTING)
                      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_vkc_discovery.cmake)
     set_tests_properties(vfe_vkc_discovery_test PROPERTIES LABELS unit)
 
-    # Formal proofs (Lean 4, models of engine formulas; they live in doc_VulkanFontEngine). Skipped (77) without `lake`.
+    # Formal proofs (Lean 4, models of engine formulas; they live in doc-vulkan-font-engine). Skipped (77) without `lake`.
     add_test(NAME vfe_lean_proofs COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tools/lean_check.sh ${VFE_DOC_DIR}/proofs)
     set_tests_properties(vfe_lean_proofs PROPERTIES LABELS proofs SKIP_RETURN_CODE 77)
-    # Real-number proofs (Lean 4 + Mathlib in doc_VulkanFontEngine/proofs_real/). Skipped (77) without `lake`; needs a built Mathlib.
+    # Real-number proofs (Lean 4 + Mathlib in doc-vulkan-font-engine/proofs_real/). Skipped (77) without `lake`; needs a built Mathlib.
     add_test(NAME vfe_lean_proofs_real COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tools/lean_check.sh ${VFE_DOC_DIR}/proofs_real)
     set_tests_properties(vfe_lean_proofs_real PROPERTIES LABELS proofs SKIP_RETURN_CODE 77 TIMEOUT 3000)
 
-    # Every ctest test must have an entry in the manual's test catalogue (doc_VulkanFontEngine/manual, chapter 5).
+    # Every ctest test must have an entry in the manual's test catalogue (doc-vulkan-font-engine/manual, chapter 5).
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME vfe_catalog_check COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_test_catalog.py
@@ -293,7 +293,7 @@ endif()
 # Silent absences are a trap: say which tests are NOT registered, and why.
 if(BUILD_TESTING AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     if(NOT VFE_TEST_FONTS_DIR)
-        message(WARNING "test_VulkanFontEngine: VFE_TEST_FONTS_DIR is not set (a directory holding newcomputermodern/NewCM10-Regular.otf). "
+        message(WARNING "test-vulkan-font-engine: VFE_TEST_FONTS_DIR is not set (a directory holding newcomputermodern/NewCM10-Regular.otf). "
                         "vfe_exact_proto_test, vfe_exact_vkc_test and vfe_fidelity_gate_cff are NOT registered and the font tests report SKIPPED.")
     endif()
     set(_vfe_inter_found OFF)
@@ -306,7 +306,7 @@ if(BUILD_TESTING AND CMAKE_BUILD_TYPE STREQUAL "Debug")
         endforeach()
     endforeach()
     if(NOT _vfe_inter_found)
-        message(WARNING "test_VulkanFontEngine: VFE_TEST_VARFONTS_DIR is "
+        message(WARNING "test-vulkan-font-engine: VFE_TEST_VARFONTS_DIR is "
                         "'${VFE_TEST_VARFONTS_DIR}': no InterVariable.ttf found in it, so vfe_baker_check, vfe_r16_check and "
                         "vfe_fidelity_gate_truetype are NOT registered (they would silently disappear) and vfe_var_compare_test is SKIPPED. "
                         "Pass -DVFE_TEST_VARFONTS_DIR=/dir[:/dir2] with a directory containing InterVariable.ttf.")

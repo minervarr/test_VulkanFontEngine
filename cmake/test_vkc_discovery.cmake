@@ -1,6 +1,6 @@
 # Test of cmake/VfeVkCompute.cmake: the "vk_compute exists ONCE" rules, with
 # dummy vk_compute folders (no real library needed, so it runs anywhere).
-#   cmake -DENGINE=<src_VulkanFontEngine root> -DWORK=<scratch dir> -P cmake/test_vkc_discovery.cmake
+#   cmake -DENGINE=<src-vulkan-font-engine root> -DWORK=<scratch dir> -P cmake/test_vkc_discovery.cmake
 # Every case configures a small project and checks the exit code AND the message.
 if(NOT ENGINE OR NOT WORK)
   message(FATAL_ERROR "usage: cmake -DENGINE=<engine root> -DWORK=<scratch dir> -P test_vkc_discovery.cmake")
@@ -60,10 +60,10 @@ make_engine("${WORK}/engC")
 dummy_vkc("${WORK}/engC/third_party/vk_compute")
 configure(copy_inside_engine "${WORK}/engC" FALSE "INSIDE the engine.*third_party/vk_compute" -DVFE_BUILD_SHADERS=OFF)
 
-# C2. the same with the new name of vk_compute (src_VkCompute) planted inside the engine: fails too.
+# C2. the same with the new name of vk_compute (src-vulkan-compute-engine) planted inside the engine: fails too.
 make_engine("${WORK}/engC2")
-dummy_vkc("${WORK}/engC2/src_VkCompute")
-configure(src_vkcompute_inside_engine "${WORK}/engC2" FALSE "INSIDE the engine.*src_VkCompute" -DVFE_BUILD_SHADERS=OFF)
+dummy_vkc("${WORK}/engC2/src-vulkan-compute-engine")
+configure(src_vkcompute_inside_engine "${WORK}/engC2" FALSE "INSIDE the engine.*src-vulkan-compute-engine" -DVFE_BUILD_SHADERS=OFF)
 
 # D. the program added one copy, the engine is pointed at another: fails, names both.
 dummy_vkc("${WORK}/copyA/vk_compute")
