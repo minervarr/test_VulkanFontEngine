@@ -1,0 +1,20 @@
+# T29: the GPU glyph baker against the CPU rasterizer, overlapping glyphs included. Needs a Vulkan device and
+# the built glyph shaders in ./shaders (the working directory of the test is the build directory).
+if(TARGET font_gpu)
+    add_executable(baker_check baker_check.cc)
+    target_include_directories(baker_check PRIVATE ${VFE_CORE_DIR})
+    target_link_libraries(baker_check PRIVATE font_gpu)
+    if(BUILD_TESTING)
+        foreach(_d IN LISTS VFE_TEST_VARFONTS_DIR)
+            string(REPLACE ":" ";" _dirs "${_d}")
+            foreach(_dir IN LISTS _dirs)
+                if(EXISTS ${_dir}/InterVariable.ttf AND NOT TARGET _vfe_baker_check_done)
+                    add_test(NAME vfe_baker_check COMMAND baker_check ${_dir}/InterVariable.ttf
+                             WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+                    set_tests_properties(vfe_baker_check PROPERTIES SKIP_RETURN_CODE 77 LABELS gpu)
+                    add_custom_target(_vfe_baker_check_done)
+                endif()
+            endforeach()
+        endforeach()
+    endif()
+endif()
