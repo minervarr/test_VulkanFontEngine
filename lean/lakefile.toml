@@ -1,0 +1,5 @@
+name = "FontProofs"
+defaultTargets = ["FontProofs"]
+
+[[lean_lib]]
+name = "FontProofs"

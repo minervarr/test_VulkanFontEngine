@@ -173,7 +173,7 @@ if(NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     # raster cache is built on be checked as arithmetic instead of as a
     # screenshot. Both replaced hand-written bit and shelf bookkeeping that was
     # silently wrong; see the headers' own comments. Keep them dependency-free.
-    foreach(pure_test cell_key_test shelf_packer_test)
+    foreach(pure_test cell_key_test shelf_packer_test exact_math_test)
         add_executable(${pure_test} tests/${pure_test}.cc)
         target_include_directories(${pure_test} PRIVATE ${VFE_CORE_DIR})
         if(MSVC)
@@ -182,6 +182,11 @@ if(NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
             target_compile_options(${pure_test} PRIVATE -Wall)
         endif()
     endforeach()
+
+    # not a test: time of exact::rasterize split into phases
+    add_executable(exact_bench EXCLUDE_FROM_ALL tests/exact_bench.cc)
+    target_include_directories(exact_bench PRIVATE ${VFE_CORE_DIR})
+    target_compile_options(exact_bench PRIVATE -O2)
 
     # face_compare_test: RasterFace (first party) against FreeType, the oracle.
     add_executable(face_compare_test tests/face_compare_test.cc ${VFE_CORE_DIR}/glyph_raster.cc ${VFE_CORE_DIR}/sfnt.cc ${VFE_CORE_DIR}/glyph_outline.cc ${VFE_CORE_DIR}/variation.cc ${VFE_CORE_DIR}/cff_outline.cc)
@@ -237,7 +242,7 @@ if(NOT ANDROID AND CMAKE_BUILD_TYPE STREQUAL "Debug")
         "Directory holding newcomputermodern/*.otf for the engine's font tests")
     if(BUILD_TESTING)
         foreach(t gpos_kern_test glyph_raster_test area_raster_test area_union_test wide_math_test raster_font_test
-                  cell_key_test shelf_packer_test outline_cache_test sfnt_test outline_compare_test outline_synth_test fuzz_test face_compare_test var_compare_test ${VFE_EXTRA_TESTS})
+                  cell_key_test shelf_packer_test exact_math_test outline_cache_test sfnt_test outline_compare_test outline_synth_test fuzz_test face_compare_test var_compare_test ${VFE_EXTRA_TESTS})
             set(_arg ${VFE_TEST_FONTS_DIR})
             # gpos_kern_test alone wants the newcomputermodern directory itself.
             if(t STREQUAL "gpos_kern_test" AND VFE_TEST_FONTS_DIR)
