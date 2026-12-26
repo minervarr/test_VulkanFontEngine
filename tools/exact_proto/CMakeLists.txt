@@ -24,6 +24,22 @@ if(BUILD_TESTING AND VFE_TEST_FONTS_DIR)
     set_tests_properties(vfe_exact_proto_test PROPERTIES SKIP_RETURN_CODE 77 LABELS unit)
 endif()
 
+# Parity gate: the integer formulas of exact_parity.slang against the CPU on every GPU with shaderInt64. Needs only the
+# compiled probe shader (no font): SKIPPED (77) without a device, without 64-bit integers or without the shader.
+if(TARGET vkc)
+    add_executable(exact_parity_test exact_parity_test.cc)
+    target_include_directories(exact_parity_test PRIVATE ${VFE_CORE_DIR})
+    target_link_libraries(exact_parity_test PRIVATE vkc)
+    target_compile_definitions(exact_parity_test PRIVATE VFE_SPV_DIR="${CMAKE_BINARY_DIR}/shaders")
+    if(TARGET vfe_shaders_exact)
+        add_dependencies(exact_parity_test vfe_shaders_exact)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME vfe_exact_parity_test COMMAND exact_parity_test --spv ${CMAKE_BINARY_DIR}/shaders)
+        set_tests_properties(vfe_exact_parity_test PROPERTIES SKIP_RETURN_CODE 77 LABELS unit)
+    endif()
+endif()
+
 # T12 gate: the engine's exact rasterizer through the program's single vk_compute
 # (only when the build found one). The test plays the host program: it creates
 # its own VkDevice and imports it with vkc::import_device.

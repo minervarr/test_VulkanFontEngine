@@ -60,14 +60,19 @@ static void compare(const std::vector<std::vector<uint8_t>>& a, const std::vecto
 }
 // GPU vs CPU: never more than 1/255 apart, and only a sliver of pixels. The sliver grew with T22: at 1/2048 px
 // a curve is cut into ~4x the pieces, so ~4x the float roundings can land on a different side of a level.
-static bool withinGate(const Diff& d) { return d.maxAbs <= 1 && d.differing <= 12 + d.px / 2500; }
+// With the parity kernels (the host enabled shaderInt64) the GPU result equals the CPU model byte for byte; the legacy
+// kernels keep the older gate (within 1/255 in a handful of pixels).
+static bool g_parity = false;
+static bool withinGate(const Diff& d) { return g_parity ? d.differing == 0 : (d.maxAbs <= 1 && d.differing <= 12 + d.px / 2500); }
 
 // ── the host's own Vulkan, plain API ────────────────────────────────────────
 struct Host {
   VkInstance inst = VK_NULL_HANDLE; VkPhysicalDevice pd = VK_NULL_HANDLE; VkDevice dev = VK_NULL_HANDLE;
-  uint32_t family = 0, queues = 1; VkQueue q0 = VK_NULL_HANDLE; bool bda = false; std::string name;
+  uint32_t family = 0, queues = 1; VkQueue q0 = VK_NULL_HANDLE; bool bda = false, int64 = false; std::string name;
   VkPhysicalDeviceMemoryProperties mem{};
 };
+
+static bool g_legacy = false;   // --legacy: do not enable shaderInt64, so the engine uses its legacy kernels
 
 static bool makeHostDevice(VkInstance inst, VkPhysicalDevice pd, Host& h) {
   VkPhysicalDeviceProperties pr; vkGetPhysicalDeviceProperties(pd, &pr);
@@ -89,7 +94,11 @@ static bool makeHostDevice(VkInstance inst, VkPhysicalDevice pd, Host& h) {
   VkDeviceQueueCreateInfo qi{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
   qi.queueFamilyIndex = fam; qi.queueCount = count; qi.pQueuePriorities = prio;
   VkDeviceCreateInfo di{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
-  di.pNext = &f12; di.queueCreateInfoCount = 1; di.pQueueCreateInfos = &qi;
+  // shaderInt64 selects the flatten/area kernels that equal the CPU model bit for bit (the legacy kernels need none)
+  VkPhysicalDeviceFeatures2 en{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f12};
+  en.features.shaderInt64 = (g_legacy || !f2.features.shaderInt64) ? VK_FALSE : VK_TRUE;
+  h.int64 = en.features.shaderInt64 == VK_TRUE;
+  di.pNext = &en; di.queueCreateInfoCount = 1; di.pQueueCreateInfos = &qi;
   if (vkCreateDevice(pd, &di, nullptr, &h.dev) != VK_SUCCESS) return false;
   h.inst = inst; h.pd = pd; h.family = fam; h.queues = count; h.bda = have.bufferDeviceAddress;
   h.name = pr.deviceName;
@@ -174,7 +183,7 @@ int main(int argc, char** argv) {
 #endif
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
-    if (a == "--font" && i + 1 < argc) fontPath = argv[++i]; else if (a == "--spv" && i + 1 < argc) spvDir = argv[++i]; else if (a == "--bench") bench = true;
+    if (a == "--font" && i + 1 < argc) fontPath = argv[++i]; else if (a == "--spv" && i + 1 < argc) spvDir = argv[++i]; else if (a == "--bench") bench = true; else if (a == "--legacy") g_legacy = true;
   }
   std::ifstream ff(fontPath, std::ios::binary);
   if (fontPath.empty() || !ff) { std::printf("SKIPPED: font not found\n"); return 77; }
@@ -222,12 +231,14 @@ int main(int argc, char** argv) {
   for (VkPhysicalDevice pd : pds) {
     Host h;
     if (!makeHostDevice(inst, pd, h)) continue;
-    std::printf("\n#### device: %s (host queues %u, bufferDeviceAddress %s)\n", h.name.c_str(), h.queues, h.bda ? "yes" : "no");
+    g_parity = h.int64;
+    std::printf("\n#### device: %s (host queues %u, bufferDeviceAddress %s, shaderInt64 %s)\n", h.name.c_str(), h.queues, h.bda ? "yes" : "no", h.int64 ? "yes" : "no");
     vkc::ExternalDevice ext;
     ext.get_instance_proc_addr = reinterpret_cast<void*>(vkGetInstanceProcAddr);
     ext.instance = inst; ext.physical_device = pd; ext.device = h.dev;
     ext.queue_family = h.family; ext.queue_index = h.queues - 1;
     ext.buffer_device_address = h.bda;
+    ext.int64 = h.int64;
     ext.cache_dir = "-";
     std::vector<vkc::Advisory> adv;
     auto imp = vkc::import_device(ext, &adv);
