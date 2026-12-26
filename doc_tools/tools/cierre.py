@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verificador de cierre de paso (ayuda del proyecto, no es el producto).
 Regla del autor (mensaje 10 de este proyecto, tomada de musicAudioCreator msg 31): documentar cada paso por defecto. Ejecutar al terminar
-cualquier paso:  python3 -I tools/cierre.py   (desde doc-vulkan-font-engine; tras la division en tres repos,
+cualquier paso:  python3 -I tools/cierre.py   (desde doc_VulkanFontEngine; tras la division en tres repos,
 los docs estan en la raiz de este repo: 'X' de antes es ahora 'X')
 Avisa de: mensajes del autor sin evento en la linea de tiempo; linea de tiempo sin
 regenerar; fechas ISO 8601 posteriores a la hora actual (no se inventan horas: usar
@@ -26,9 +26,9 @@ def main():
             t = datetime.datetime.strptime(f[:16], '%Y-%m-%dT%H:%M')
             if t > ahora + datetime.timedelta(minutes=1): avisos.append('fecha futura %s en %s (hora actual %sZ): no se inventan horas' % (f, ruta, ahora.strftime('%Y-%m-%dT%H:%M:%S')))
     try:
-        # El codigo vive ahora en los repos hermanos src-vulkan-font-engine (core, shaders_src, cmake) y test-vulkan-font-engine (tests, tools, cmake).
+        # El codigo vive ahora en los repos hermanos src_VulkanFontEngine (core, shaders_src, cmake) y test_VulkanFontEngine (tests, tools, cmake).
         codigo = []
-        for hermano in ('src-vulkan-font-engine', 'test-vulkan-font-engine'):
+        for hermano in ('src_VulkanFontEngine', 'test_VulkanFontEngine'):
             d = os.path.join('..', hermano)
             if not os.path.isdir(d): continue
             sucio = subprocess.run(['git', '-C', d, 'status', '--porcelain'], capture_output=True, text=True).stdout.splitlines()

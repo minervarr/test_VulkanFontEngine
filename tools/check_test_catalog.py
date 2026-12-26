@@ -4,8 +4,8 @@
 
 Run:  python3 -I tools/check_test_catalog.py [path/to/05-test-catalogue.tex]
 The chapter path can also come from the environment variable VFE_CATALOG_TEX
-(the argument wins).  Default: ../doc-vulkan-font-engine/manual/chapters/05-test-catalogue.tex (the documentation is the sibling
-repository doc-vulkan-font-engine; the tests are the CMakeLists.txt of THIS repository).
+(the argument wins).  Default: ../doc_VulkanFontEngine/manual/chapters/05-test-catalogue.tex (the documentation is the sibling
+repository doc_VulkanFontEngine; the tests are the CMakeLists.txt of THIS repository).
 
 Fails (exit 1) when
   * a test registered with add_test(NAME <name> ...) in any CMakeLists.txt of the repo
@@ -18,7 +18,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_TEX = os.path.join(ROOT, "..", "doc-vulkan-font-engine", "manual", "chapters", "05-test-catalogue.tex")
+DEFAULT_TEX = os.path.join(ROOT, "..", "doc_VulkanFontEngine", "manual", "chapters", "05-test-catalogue.tex")
 SKIP_DIRS = {"third_party", ".git", "node_modules"}
 
 # add_test( NAME name ...), the name may be on the next line.  Names built from CMake variables

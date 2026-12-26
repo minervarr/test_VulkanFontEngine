@@ -1,7 +1,7 @@
 /-
   FontProofs -- a Lean 4 model of the curve flattening of vulkan_font_engine's exact path
   (core/exact_cov.hh: `stepsFor`, `segSteps`, `flattenSeg`), which the existing proofs
-  (doc-vulkan-font-engine/proofs: cell key, fixed-point accumulator, resolve, union winding) do not cover.
+  (doc_VulkanFontEngine/proofs: cell key, fixed-point accumulator, resolve, union winding) do not cover.
 
   The C++ computes n = clamp(ceil(sqrt(d / tol)), 1, 1024) with tol = 1/2048. Dividing by 1/2048 is a
   multiplication by 2048, exact in binary floating point, so the model works on D = 2048 * d (a natural number)

@@ -1,16 +1,16 @@
 #!/bin/sh
-# Usage: lean_check.sh [project_dir]   (default: ../doc-vulkan-font-engine/proofs, a sibling repository; the Mathlib project is
-# ../doc-vulkan-font-engine/proofs_real). A relative name is looked up in doc-vulkan-font-engine.
+# Usage: lean_check.sh [project_dir]   (default: ../doc_VulkanFontEngine/proofs, a sibling repository; the Mathlib project is
+# ../doc_VulkanFontEngine/proofs_real). A relative name is looked up in doc_VulkanFontEngine.
 # Builds the Lean project and fails on: a build error, any `sorry`, or any axiom outside the
 # allowed set. Every source file is elaborated again (lake env lean) so that `#print axioms`
 # is read from fresh output even when `lake build` is fully cached; zero axiom lines is a failure.
-# Exit 77 (ctest SKIPPED) when `lake` is not installed. Models only: see doc-vulkan-font-engine/07_plan_lean_y_manuales.tex.
+# Exit 77 (ctest SKIPPED) when `lake` is not installed. Models only: see doc_VulkanFontEngine/07_plan_lean_y_manuales.tex.
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 proj=${1:-proofs}
-case "$proj" in /*) ;; *) proj=$here/../doc-vulkan-font-engine/$proj ;; esac
+case "$proj" in /*) ;; *) proj=$here/../doc_VulkanFontEngine/$proj ;; esac
 command -v lake >/dev/null 2>&1 || { echo "SKIP: lake not found"; exit 77; }
-[ -d "$proj" ] || { echo "FAIL: Lean project not found at $proj (doc-vulkan-font-engine missing? pass the absolute path of proofs)"; exit 2; }
+[ -d "$proj" ] || { echo "FAIL: Lean project not found at $proj (doc_VulkanFontEngine missing? pass the absolute path of proofs)"; exit 2; }
 cd "$proj" || exit 2
 out=$(mktemp) || exit 2
 trap 'rm -f "$out"' EXIT
