@@ -12,10 +12,9 @@ set(failures 0)
 # The engine, reduced to what configuring needs, so a case can plant a copy inside it.
 function(make_engine dir)
   file(MAKE_DIRECTORY "${dir}")
-  foreach(item CMakeLists.txt cmake core shaders_src)
-    if(IS_DIRECTORY "${ENGINE}/${item}")
-      file(COPY "${ENGINE}/${item}" DESTINATION "${dir}")
-    else()
+  file(GLOB items RELATIVE "${ENGINE}" "${ENGINE}/*")
+  foreach(item ${items})
+    if(NOT item STREQUAL "compile_commands.json" AND NOT item STREQUAL "LICENSE")
       file(COPY "${ENGINE}/${item}" DESTINATION "${dir}")
     endif()
   endforeach()
@@ -68,7 +67,7 @@ configure(src_vkcompute_inside_engine "${WORK}/engC2" FALSE "INSIDE the engine.*
 # D. the program added one copy, the engine is pointed at another: fails, names both.
 dummy_vkc("${WORK}/copyA/vk_compute")
 dummy_vkc("${WORK}/copyB/vk_compute")
-file(WRITE "${WORK}/prog/CMakeLists.txt" "cmake_minimum_required(VERSION 3.20)\nproject(host CXX)\nadd_subdirectory(${WORK}/copyA/vk_compute vkc_added)\nset(VFE_WITH_VKC ON CACHE BOOL \"\")\nadd_subdirectory(${WORK}/engA/core vfe_core)\n")
+file(WRITE "${WORK}/prog/CMakeLists.txt" "cmake_minimum_required(VERSION 3.20)\nproject(host CXX)\nadd_subdirectory(${WORK}/copyA/vk_compute vkc_added)\nset(VFE_WITH_VKC ON CACHE BOOL \"\")\nadd_subdirectory(${WORK}/engA vfe_core)\n")
 configure(two_copies "${WORK}/prog" FALSE "TWO different copies.*copyA.*copyB|TWO different copies.*copyB.*copyA" -DVFE_VKC_DIR=${WORK}/copyB/vk_compute)
 
 # E. the program's copy and the engine's folder are the same one: works.

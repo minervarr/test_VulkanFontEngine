@@ -3,7 +3,7 @@
 # The engine lives in a SIBLING repository (src_VulkanFontEngine); the documentation (manual, Lean proofs) in
 # another sibling (doc_VulkanFontEngine); vk_compute (optional GPU path) in a third sibling (src_VkCompute).
 # Nothing is nested; override the paths with the cache variables below. FreeType (the test oracle) is the submodule
-# src_VulkanFontEngine/third_party/freetype (git submodule update --init there): one copy only.
+# test_VulkanFontEngine/third_party/freetype (git submodule update --init here): one copy only; the engine does not bundle it.
 #
 #   cmake -S test_VulkanFontEngine -B build -DVFE_TEST_FONTS_DIR=/path/to/fonts [-DVFE_TEST_VARFONTS_DIR=/dir1:/dir2]
 #   cmake --build build && ctest --test-dir build --output-on-failure
@@ -22,7 +22,7 @@ set(VFE_VKC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_VkCompute" CACHE PATH
 
 get_filename_component(VFE_SRC_DIR "${VFE_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(VFE_DOC_DIR "${VFE_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
-if(NOT EXISTS "${VFE_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${VFE_SRC_DIR}/core/CMakeLists.txt")
+if(NOT EXISTS "${VFE_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${VFE_SRC_DIR}/font.hh")
   message(FATAL_ERROR
     "test_VulkanFontEngine: the engine (src_VulkanFontEngine) was not found at '${VFE_SRC_DIR}'.\n"
     "Place src_VulkanFontEngine next to test_VulkanFontEngine, or pass -DVFE_SRC_DIR=/path/to/src_VulkanFontEngine.")
@@ -32,15 +32,15 @@ if(NOT EXISTS "${VFE_DOC_DIR}/manual/chapters")
                   "The meta tests vfe_catalog_check and vfe_lean_proofs* will FAIL with a message. "
                   "Pass -DVFE_DOC_DIR=/path/to/doc_VulkanFontEngine.")
 endif()
-set(VFE_CORE_DIR "${VFE_SRC_DIR}/core")
-# FreeType (the test oracle) is the submodule of src_VulkanFontEngine (third_party/freetype): one copy, not nested here.
-set(VFE_THIRD_PARTY_DIR "${VFE_SRC_DIR}/third_party")
+set(VFE_CORE_DIR "${VFE_SRC_DIR}")  # the engine sources are the root of src_VulkanFontEngine
+# FreeType (the test oracle) is the submodule of THIS repository (third_party/freetype): never part of the engine.
+set(VFE_THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
 if(NOT EXISTS "${VFE_THIRD_PARTY_DIR}/freetype/CMakeLists.txt")
   message(FATAL_ERROR "test_VulkanFontEngine: FreeType not found at '${VFE_THIRD_PARTY_DIR}/freetype'. "
-                      "Run `git submodule update --init` in src_VulkanFontEngine.")
+                      "Run `git submodule update --init` in test_VulkanFontEngine.")
 endif()
-# ft_oracle.hh (FreeType as oracle) is shared with the min_text_size host tool and lives in the engine repository.
-include_directories("${VFE_SRC_DIR}/tools/min_text_size")
+# ft_oracle.hh (FreeType as oracle) is shared with the min_text_size host tool (tools/min_text_size, this repository).
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/tools/min_text_size")
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type (tests need Debug)" FORCE)
@@ -48,6 +48,9 @@ endif()
 
 include(CTest)  # BUILD_TESTING + enable_testing()
 
+# The engine (library + shaders) as a subproject: here (not standalone) we ask for the shaders and for vk_compute.
+set(VFE_BUILD_SHADERS ON CACHE BOOL "" FORCE)
+set(VFE_WITH_VKC ON CACHE BOOL "" FORCE)
 # The engine (library + shaders) as a subproject. It builds in this build tree (shaders in ${CMAKE_BINARY_DIR}/shaders).
 add_subdirectory("${VFE_SRC_DIR}" "${CMAKE_BINARY_DIR}/vfe_src")
 
